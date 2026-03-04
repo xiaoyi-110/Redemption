@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 6880322085305709655}
   - component: {fileID: 5419617678614319434}
   m_Layer: 7
-  m_Name: Cb1L0
+  m_Name: CombustibleItem
   m_TagString: CombustibleItem
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

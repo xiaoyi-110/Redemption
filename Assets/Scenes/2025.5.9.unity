@@ -8179,8 +8179,16 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1494617690582217948, guid: d5e4cfabceee0c94fb0be964f899d534, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 5332798872562002478, guid: d5e4cfabceee0c94fb0be964f899d534, type: 3}
+      propertyPath: canvasGroup
+      value: 
+      objectReference: {fileID: 2049903139}
+    - target: {fileID: 5332798872562002478, guid: d5e4cfabceee0c94fb0be964f899d534, type: 3}
+      propertyPath: messageText
+      value: 
+      objectReference: {fileID: 1722976296}
     - target: {fileID: 5705859894986859847, guid: d5e4cfabceee0c94fb0be964f899d534, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -8261,7 +8269,8 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 5332798872562002478, guid: d5e4cfabceee0c94fb0be964f899d534, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
@@ -19438,6 +19447,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8791117469502377043, guid: f838415e6d90fd64eaba51bb2a689e5b, type: 3}
   m_PrefabInstance: {fileID: 686782985}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1722976296 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5246886292488475509, guid: d5e4cfabceee0c94fb0be964f899d534, type: 3}
+  m_PrefabInstance: {fileID: 766112247}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!4 &1729399887 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6573146920262282976, guid: f5a67f9d3af5d334487091b56dde934a, type: 3}
@@ -23702,6 +23722,11 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!225 &2049903139 stripped
+CanvasGroup:
+  m_CorrespondingSourceObject: {fileID: 1152788974613742706, guid: d5e4cfabceee0c94fb0be964f899d534, type: 3}
+  m_PrefabInstance: {fileID: 766112247}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &2051239718
 GameObject:
   m_ObjectHideFlags: 0

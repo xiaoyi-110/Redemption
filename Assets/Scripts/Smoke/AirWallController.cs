@@ -4,14 +4,14 @@ using UnityEngine;
 public class AirWallController : MonoBehaviour
 {
     private Collider2D col2D;
-    private PlayerController player;
+    //private PlayerController player;
     private ParticleSystem ps;
 
     public bool destroyAfterParticleGone = true;
 
     void Awake()
     {
-        player = FindObjectOfType<PlayerController>();
+        //player = FindObjectOfType<PlayerController>();
         col2D = GetComponent<Collider2D>();
         ps = GetComponentInChildren<ParticleSystem>();
     }
@@ -21,7 +21,7 @@ public class AirWallController : MonoBehaviour
         if (!GameManager.Instance.isGameStarted) return;
 
         // 动态检测玩家是否佩戴防毒面具
-        bool hasGasMask = PlayerEquipmentManager.Instance.EquippedItem is GasMask;
+        bool hasGasMask = PlayerEquipmentManager.Instance.EquippedItem!=null;
         col2D.enabled = !hasGasMask;
 
         // 粒子系统检测

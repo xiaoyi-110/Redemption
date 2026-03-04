@@ -138,6 +138,8 @@ public class PlayerController : EntityActor
 
         if (npcToDrop != null)
         {
+            npcToDrop.SetToUnconscious();
+
             npcToDrop.gameObject.SetActive(true);
             npcToDrop.transform.position = transform.position + new Vector3(5f, 0, 0);
             carriedNPC = null;

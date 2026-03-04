@@ -92,4 +92,16 @@ public class NPC : EntityActor
         DialogManager.Instance.StartDialogue(npcID);
     }
 
+    public void SetToUnconscious()
+    {
+        if (fsm == null)
+        {
+            Debug.LogError($"NPC {name} 的 FSM 未初始化，无法切换到昏迷状态！", this);
+            return;
+        }
+
+        fsm.ChangeState<NPCUnconsciousState>();
+        Debug.Log($"NPC {name} 已切换到昏迷状态", this);
+    }
+
 }

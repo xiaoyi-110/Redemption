@@ -1,22 +1,18 @@
-using UnityEngine;
-using System.Collections;
-using System.Collections.Generic;
+锘縰sing System.Collections.Generic;
 using System.Linq;
-using UnityEngine.UIElements;
+using UnityEngine;
 
 public class SmokeSystem : MonoSingleton<SmokeSystem>
 {
     public enum SmokeLevel { Sober, Level1, Level2, Level3 }
-    public static SmokeSystem S { get; private set; }
 
-    [Header("烟雾预制体")]
+    [Header("Smoke prefabs")]
     public GameObject soberParticlePrefab;
     public GameObject level1ParticlePrefab;
     public GameObject level2ParticlePrefab;
     public GameObject level3ParticlePrefab;
 
-    [Header("烟雾监测设置")]
-    public float detectionRadius = 20f;
+    [Header("Smoke settings")]
     public float spreadInterval = 1.0f;
     public int initialSmokeAmount = 100;
     public CameraEffectsController cameraEffects;
@@ -36,7 +32,7 @@ public class SmokeSystem : MonoSingleton<SmokeSystem>
         public SmokeLevel level;
     }
 
-    [Header("标签设置")]
+    [Header("Tag settings")]
     public List<TagLevelPair> tagLevelMap = new List<TagLevelPair>
     {
         new TagLevelPair { tag = "SoberSmoke", level = SmokeLevel.Sober },
@@ -46,24 +42,10 @@ public class SmokeSystem : MonoSingleton<SmokeSystem>
     };
 
     public List<SmokeArea> activeSmoke = new List<SmokeArea>();
-    private Collider2D[] smokeCache = new Collider2D[20];
-    private PlayerController player;
 
-
-    void Start()
+    private void Start()
     {
-        player=FindObjectOfType<PlayerController>();
         InitializeSceneSmoke();
-        StartCoroutine(DetectSmokeRoutine());
-    }
-
-    private IEnumerator DetectSmokeRoutine()
-    {
-        while (true)
-        {
-            yield return new WaitForSeconds(0.25f);
-            HandleCharacterEnterSmoke(player, player.transform.position);
-        }
     }
 
     private void InitializeSceneSmoke()
@@ -73,96 +55,98 @@ public class SmokeSystem : MonoSingleton<SmokeSystem>
             GameObject[] sceneSmokes = GameObject.FindGameObjectsWithTag(pair.tag);
             foreach (GameObject smokeObj in sceneSmokes)
             {
-                activeSmoke.Add(new SmokeArea
+                var smokeArea = new SmokeArea
                 {
-                    smokeObject = smokeObj, 
+                    smokeObject = smokeObj,
                     level = pair.level,
                     amount = initialSmokeAmount
-                });
+                };
+                activeSmoke.Add(smokeArea);
+                SmokeManager.Instance?.UpsertSmokeEntity(
+                    smokeArea.smokeObject,
+                    ToEcsSmokeLevel(smokeArea.level),
+                    smokeArea.amount);
             }
         }
     }
 
-    #region 烟雾管理
     public void AddSmoke(Vector3 position, SmokeLevel level, int amount, Quaternion rotation = default)
     {
         SmokeArea existingSmoke = activeSmoke.Find(s => Vector3.Distance(s.smokeObject.transform.position, position) < 1.0f);
         if (existingSmoke != null)
         {
-            //如果存在，更新其数据，而不是销毁和重建
             existingSmoke.amount += amount;
             if (level > existingSmoke.level)
             {
                 existingSmoke.level = level;
                 existingSmoke.smokeObject.tag = GetTagFromLevel(level);
             }
+
+            SmokeManager.Instance?.UpsertSmokeEntity(
+                existingSmoke.smokeObject,
+                ToEcsSmokeLevel(existingSmoke.level),
+                existingSmoke.amount);
         }
         else
         {
-            // 如果不存在，则创建新的
             GameObject prefab = GetParticlePrefab(level);
             GameObject particle = Instantiate(prefab, position, rotation);
             particle.transform.position = position;
             particle.tag = GetTagFromLevel(level);
 
             var ps = particle.GetComponent<ParticleSystem>();
-            if (ps != null) ps.Play();
+            if (ps != null)
+            {
+                ps.Play();
+            }
 
-            activeSmoke.Add(new SmokeArea
+            var smokeArea = new SmokeArea
             {
                 smokeObject = particle,
                 level = level,
                 amount = amount
-            });
+            };
+            activeSmoke.Add(smokeArea);
+            SmokeManager.Instance?.UpsertSmokeEntity(
+                smokeArea.smokeObject,
+                ToEcsSmokeLevel(smokeArea.level),
+                smokeArea.amount);
         }
-
-
     }
 
-  
-    #endregion
-
-    #region 监测系统
-    public SmokeLevel DetectHighestSmokeLevel(Vector2 position)
+    public void ApplySmokeLevel(SmokeLevel level, bool hasMask)
     {
-        SmokeLevel highestLevel = SmokeLevel.Level1;
-        int count = Physics2D.OverlapCircleNonAlloc(position, detectionRadius, smokeCache, LayerMask.GetMask("Smoke"));
-        //Collider2D[] smokeColliders = Physics2D.OverlapCircleAll(position, detectionRadius, LayerMask.GetMask("Smoke"));
-        if (count== 0)
+        if (cameraEffects == null)
         {
-            return SmokeLevel.Sober;
+            return;
         }
 
-        for (int i = 0; i < count; i++)
+        switch (level)
         {
-            // 找到烟雾对应的等级
-            var currentLevel = GetLevelFromTag(smokeCache[i].tag);
-            if (currentLevel > highestLevel)
-            {
-                highestLevel = currentLevel;
-                // 如果已经找到最高等级，可以提前退出循环
-                if (highestLevel == SmokeLevel.Level3)
+            case SmokeLevel.Level2:
+                if (!hasMask && !cameraEffects.isIllusion)
                 {
-                    break;
+                    cameraEffects.EnterIllusionWorld();
                 }
-            }
+                break;
+
+            case SmokeLevel.Level1:
+            case SmokeLevel.Sober:
+                if (cameraEffects.isIllusion)
+                {
+                    cameraEffects.ReturnFromIllusionWorld();
+                }
+                break;
+
+            case SmokeLevel.Level3:
+                break;
         }
-        return highestLevel;
     }
 
-    #endregion
-
-    #region 工具方法
     private string GetTagFromLevel(SmokeLevel level)
     {
         var pair = tagLevelMap.FirstOrDefault(p => p.level == level);
         return pair != null ? pair.tag : "Level1Smoke";
-    }
-
-    private SmokeLevel GetLevelFromTag(string tag)
-    {
-        var pair = tagLevelMap.FirstOrDefault(p => p.tag == tag);
-        return pair != null ? pair.level : SmokeLevel.Level1;
     }
 
     private GameObject GetParticlePrefab(SmokeLevel level)
@@ -176,38 +160,16 @@ public class SmokeSystem : MonoSingleton<SmokeSystem>
             _ => level1ParticlePrefab
         };
     }
-    #endregion
 
-    public void HandleCharacterEnterSmoke(PlayerController player, Vector2 position)
+    private static global::SmokeLevel ToEcsSmokeLevel(SmokeLevel level)
     {
-        if (player == null)
+        return level switch
         {
-            Debug.LogError("Can't find the player");
-        }
-        SmokeLevel level = DetectHighestSmokeLevel(position);
-
-        switch (level)
-        {
-            case SmokeLevel.Level2:
-                if (!PlayerEquipmentManager.Instance.EquippedMask)
-                {
-                    cameraEffects.EnterIllusionWorld();
-                }
-                break;
-            case SmokeLevel.Level1:
-                if (cameraEffects.isIllusion)
-                {
-                    cameraEffects.ReturnFromIllusionWorld();
-                }
-                break;
-            case SmokeLevel.Sober:
-                if (cameraEffects.isIllusion)
-                {
-                    cameraEffects.ReturnFromIllusionWorld();
-                }
-                break;
-            default:
-                break;
-        }
+            SmokeLevel.Sober => global::SmokeLevel.Sober,
+            SmokeLevel.Level1 => global::SmokeLevel.Level1,
+            SmokeLevel.Level2 => global::SmokeLevel.Level2,
+            SmokeLevel.Level3 => global::SmokeLevel.Level3,
+            _ => global::SmokeLevel.Sober
+        };
     }
 }

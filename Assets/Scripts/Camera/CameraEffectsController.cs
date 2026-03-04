@@ -7,11 +7,9 @@ public class CameraEffectsController : MonoBehaviour
 {
     public Volume illusionVolume;
     public bool isIllusion;
-    private PlayerController player;
 
     private void Start()
     {
-        player= FindObjectOfType<PlayerController>();
         if (illusionVolume != null)
         {
             illusionVolume.gameObject.SetActive(false);
